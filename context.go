@@ -23,6 +23,8 @@ var (
 	RouteCtxKey = &contextKey{"RouteContext"}
 )
 
+type Routes interface{}
+
 // Context is the runtime context store of a request with information about route pattern,
 // parameters, and placeholder values.
 type Context struct {
@@ -31,11 +33,11 @@ type Context struct {
 	// RouteParams stores the matching route parameters.
 	URLParams RouteParams
 
-	// RouteMethod is the HTTP method of the route.
-	RouteMethod string
+	// routeMethod is the HTTP method of the route.
+	routeMethod string
 
-	// RoutePattern is the route pattern.
-	RoutePattern string
+	// routePattern is the route pattern.
+	routePattern string
 
 	// routeParams is a pool of RouteParams.
 	routeParams RouteParams
@@ -55,8 +57,8 @@ func NewRouteContext() *Context {
 // Reset resets the RouteContext.
 func (rctx *Context) Reset() {
 	rctx.Routes = nil
-	rctx.RouteMethod = ""
-	rctx.RoutePattern = ""
+	rctx.routeMethod = ""
+	rctx.routePattern = ""
 	rctx.routePath = ""
 	rctx.URLParams.Keys = rctx.URLParams.Keys[:0]
 	rctx.URLParams.Values = rctx.URLParams.Values[:0]
@@ -78,12 +80,12 @@ func (rctx *Context) URLParam(key string) string {
 
 // RoutePattern returns the route pattern.
 func (rctx *Context) RoutePattern() string {
-	return rctx.RoutePattern
+	return rctx.routePattern
 }
 
 // RouteMethod returns the HTTP method of the route.
 func (rctx *Context) RouteMethod() string { 
-	return rctx.RouteMethod
+	return rctx.routeMethod
 }
 
 // RoutePath returns the path of the route.
