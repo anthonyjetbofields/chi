@@ -1,9 +1,11 @@
 package chi
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 )
 
@@ -51,13 +53,18 @@ func TestURLParamsDecoding(t *testing.T) {
 	}
 
 	// 3. Invalid Percent Encoding Fallback
-	res, err = http.Get(ts.URL + "/search/bad%percent")
-	if err != nil {
-		t.Fatal(err)
+	req := &http.Request{
+		Method: "GET",
+		URL: &url.URL{
+			Path: "/search/bad%percent",
+		},
+		RequestURI: "/search/bad%percent",
 	}
-	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
-	if string(body) != "bad%percent" {
-		t.Errorf("expected 'bad%%percent', got %q", string(body))
+	req = req.WithContext(context.Background())
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	
+	if rec.Body.String() != "bad%percent" {
+		t.Errorf("expected 'bad%%percent', got %q", rec.Body.String())
 	}
 }
